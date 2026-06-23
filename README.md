@@ -62,6 +62,7 @@ tips:
 ## ReplicaSet
 
 - Definisikan replicaSet dari YAML file.
+- Menentukan jumla replikasi _pods_ untuk aplikasimu.
 - `Label` adalah penghubung antara _pod_ dan _replicaSet_.
 
 files:
@@ -80,7 +81,35 @@ k get replicasets.apps -n nginx2
 
 tips:
 
-- Jika menggunakan template `podspec`, cek di bagian `resources`, apakah system mampu menjalankan replicaSet? baik dari jumlah _CPU_ atau _RAM_.
+- Jika menggunakan template `podspec`, cek di bagian `resources`. Apakah system mampu menjalankan replicaSet? baik dari jumlah _CPU_ atau _RAM_.
+
+## Deployment
+
+- Kasta tertinggi ketika deploy aplikasi ke k8s, dan rata-rata production menggunakan ini.
+- Keuntungan terbesar bisa `rollout` dan `rollback`.
+- Digunakan untuk `long-running stateless application`.
+
+files:
+
+- nginx-configmap-deployment.yaml => configmap untuk nginx-deployment.yaml.
+- nginx-deployment.yaml => contoh deployment di k8s.
+
+```bash
+k apply -f nginx-configmap-deployment.yaml
+k apply -f nginx-deployment.yaml
+
+k get deployments.apps -n nginx3
+k get pods -n nginx3
+
+# contoh rollout => ubah replica jadi 3 atau ubah image version di nginx-deployment.yaml
+k apply -f nginx-deployment.yaml # re-deploy deployment
+k rollout restart deployment nginx-proper-pod -n nginx3 # restart deployment
+k get deployments.apps -n nginx3 # cek kembali deployment, pod akan berubah jadi 3
+k get rs # menampilkan replicasets
+
+# contoh rollback => gunakan perintah berikut
+k rollout undo deployment nginx-proper-pod -n nginx3
+```
 
 ## Kubectl Basic
 
@@ -103,3 +132,8 @@ k port-forward svc/deployment_name local_port:pod_port
 
 - `taints` => semacam “tanda larangan / pembatas” pada node, biasanya terjadi ketika mau deploy Pod dan error, maka carilah `taint-nya ` atau apa yang menjadi penyebab penghalang Pod tidak bisa berjalan.
   `kubectl describe node node_name | sed -n '/Taints:/,/Unschedulable:/p'`
+- `stateless` => Jenis aplikasi yang tidak menyimpan session didalam pod/container, tiap request tidak tergantung dg history/riwayat sebelumnya, dan juga pod bisa di hapus/ganti kapan saja tanpa kehilakangan data krusial.
+  Contoh app-nya: nginx (statuc web server), API backend, Load balancer.
+  Data untuk stateless application biasanya disimpan di luar pod/container.
+- `stateful` => kebalikan dari `stateless`, dia akan meyimpan data dalam pod, biasanya ada storage yang menempel pada pod. Setiap pod _stateful_ biasanya punya identitas unik. Dan juga ketika pod restart, **data harus sama**.
+  Contoh app-nya adalah database (MySQL/PostgreSQL/etc), Kafka, RabbitMQ, Redis, etc.
