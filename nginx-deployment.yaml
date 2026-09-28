@@ -5,9 +5,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nginx-proper-pod
-  namespace: nginx3
+  namespace: nginx5
 spec:
-  replicas: 3
+  replicas: 2
   selector:
     matchLabels:
       app: nginx
