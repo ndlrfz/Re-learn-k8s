@@ -1,0 +1,27 @@
+# https://kubernetes.io/docs/concepts/workloads/controllers/job/
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mysql-migrate
+  namespace: bagian-1
+  labels:
+    app: mysql-migrate
+spec:
+  template:
+    metadata:
+      name: mysql-migrate
+      labels:
+        app: mysql-migrate
+    spec:
+      containers:
+      - name: mysql-migrate
+        image: ndlrfz/book-api:v1
+        command: ['sh', '-c', 'python3 migrate.py']
+        envFrom:
+          - configMapRef:
+              name: api-config
+          - secretRef:
+              name: api-secret
+      restartPolicy: OnFailure
+---
+

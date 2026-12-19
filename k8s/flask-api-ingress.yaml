@@ -1,0 +1,21 @@
+# https://kubernetes.io/docs/concepts/services-networking/ingress/
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flask-api-ingress
+  namespace: bagian-1 # samakan dengan namespace aplikasi/service
+spec:
+  rules:
+  - host: api.localhost # ganti dengan domain mu
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: flask-api # ganti dengan nama service yg ekspose aplikasi
+            port:
+              number: 5000 # port aplikasi
+---
+
+
