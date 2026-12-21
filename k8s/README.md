@@ -52,7 +52,7 @@ envFrom:
 
 Spesifikasi `mysql` yang dibuat:
 
-1. Type service `ClusterIP`, artinya `mysql` hanya bisa di akses di environment **k8s**
+1. Type service `ClusterIP: None`, artinya `mysql` adalah _headless_ service, tidak memiliki **ClusterIP** dan tidak melakukan load balancing via **kube-proxy**. Pod yang lain akan bisa _secara langsung_ konek ke `mysql`, tanpa perantara. Biasanya digunakan untuk tipe _Stateful workloads_ seperti database.
 2. Konfigurasi `mysql` statefuleset:
 
     - Setup `MYSQL_ROOT_PASSWORD` dan `MYSQL_DATABASE` via `env`
@@ -81,8 +81,20 @@ Untuk migrasi database API,
 ## 6 - Install Traefik Ingress via Helm
 
 1. Tambahkan traefik repository ke Helm
+
+```bash
+helm repo add traefik https://traefik.github.io/charts
+```
+
 2. Update Helm repository
-3. Buat **DaemonSet** untuk Traefik
+
+```bash
+helm repo update
+```
+
+3. Buat **DaemonSet** untuk Traefik - Helm sifatnya akan meng-override default value dari chart traefik 
+4. Sebuah DaemonSet hanya akan jalan 1 pod, di node yang telah di tentukan. Contoh disini adalah melalui `tolerations` untuk menalankan pod `trafiek` di `control-plane`
+
 
 ```yaml
 deployment:
@@ -106,3 +118,18 @@ tolerations: # allow pod untuk berjalan di k8s control-plane, tapi memungkinkan 
     operator: Exists
     effect: NoSchedule
 ```
+
+5. Install traefik dengan custom value yang tadi dibuat
+
+```bash
+helm upgrade --install traefik traefik/traefik \
+  --namespace traefik \
+  --create-namespace \
+  -f k8s/traefik-deploy.yaml
+```
+
+## 7 - Buat Ingress untuk Flask API
+
+* Di bagian `spec.rules`, pastikan untuk mengkonfigurasi _domain_, _path_, _service backend beserta port-nya_
+
+* baru di apply dengan `kubectl`
