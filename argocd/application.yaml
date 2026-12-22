@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: re-learn-k8s
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ndlrfz/Re-learn-k8s.git
+    targetRevision: bagian-2        # atau HEAD
+    path: k8s                   # Argo CD hanya membaca folder ini
+    directory:
+      recurse: true             # Ubah ke false jika tidak mau baca subfolder di dalam k8s/
+      exclude: '{traefik-deploy.yaml}'  # Abaikan file Helm values agar Argo CD tidak error
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: bagian-1         # Ganti sesuai namespace manifest kamu
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

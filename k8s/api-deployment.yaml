@@ -4,6 +4,8 @@ kind: Service
 metadata:
   name: flask-api
   namespace: bagian-1
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   selector:
     app: flask-api
@@ -21,6 +23,8 @@ kind: Deployment
 metadata:
   name: flask-api
   namespace: bagian-1
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   labels:
     app: flask-api
 spec:

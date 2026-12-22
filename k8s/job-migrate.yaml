@@ -4,6 +4,8 @@ kind: Job
 metadata:
   name: mysql-migrate
   namespace: bagian-1
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
   labels:
     app: mysql-migrate
 spec:

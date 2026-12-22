@@ -4,6 +4,8 @@ kind: Service
 metadata:
   name: mysql
   namespace: bagian-1
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   clusterIP: None
   selector:
@@ -21,6 +23,8 @@ kind: StatefulSet
 metadata:
   name: mysql
   namespace: bagian-1
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   selector:
     matchLabels:

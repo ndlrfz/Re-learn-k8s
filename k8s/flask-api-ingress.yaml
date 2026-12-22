@@ -4,6 +4,8 @@ kind: Ingress
 metadata:
   name: flask-api-ingress
   namespace: bagian-1 # samakan dengan namespace aplikasi/service
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   rules:
   - host: api.localhost # ganti dengan domain mu
