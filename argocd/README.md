@@ -60,7 +60,10 @@ spec:
 curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
 sudo install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
 
+# login ke argocd
 argocd login argo.localhost --plaintext --grpc-web
+
+# listing application
 argocd app list
 ```
 
@@ -98,6 +101,15 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+```
+
+4. Apply dan monitor
+
+```bash
+kubectl apply -f argocd/application.yaml
+
+# check detail
+argocd app get re-learn-k8s
 ```
 
 ## Annotation ArgoCD yang Menentukan urutan Manifest yang di Jalankan
