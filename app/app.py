@@ -3,6 +3,13 @@ from db import get_connection
 
 app = Flask(__name__)
 
+@app.get("/")
+def home():
+    return jsonify({
+        "status": "OK - Home",
+        "api": "Flask API"
+        }), 200
+
 
 @app.get("/health")
 def health():
