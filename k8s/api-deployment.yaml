@@ -50,7 +50,7 @@ spec:
           # - Each init container must complete successfully before the next one starts.
       containers:
       - name: flask-api
-        image: ndlrfz/book-api:v1
+        image: ndlrfz/book-api:9336e30
         imagePullPolicy: IfNotPresent
         resources:
           requests:
