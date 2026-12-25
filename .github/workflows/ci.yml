@@ -41,14 +41,32 @@ jobs:
         with:
           context: ./app
           file: ./app/Dockerfile
-          push: true
+          load: true
+          push: false
           tags: |
             ${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_short }}
             ${{ env.IMAGE_NAME }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: 4. Clone ArgoCD repository
+      - name: 4. Scan Docker image with Trivy (SARIF)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_short }}
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          exit-code: '1'          # hentikan pipeline jika ada CRITICAL/HIGH
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Upload Trivy scan results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v4
+        if: always() && hashFiles('trivy-results.sarif') != ''
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+      - name: 5. Clone ArgoCD repository
         uses: actions/checkout@v7
         with:
           repository: ${{ env.ARGOCD_REPO }}
@@ -56,7 +74,7 @@ jobs:
           token: ${{ secrets.ARGOCD_REPO_TOKEN }}
           path: argocd-repo
 
-      - name: 5. Update image tag in Kubernetes manifest
+      - name: 6. Update image tag in Kubernetes manifest
         working-directory: argocd-repo
         run: |
           NEW_IMAGE="${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_short }}"
@@ -64,7 +82,7 @@ jobs:
           echo "Diff manifest:"
           git diff "${{ env.MANIFEST_PATH }}"
 
-      - name: 6. Commit and push to ArgoCD repository
+      - name: 7. Commit and push to ArgoCD repository
         working-directory: argocd-repo
         run: |
           git config user.name "github-actions[bot]"
