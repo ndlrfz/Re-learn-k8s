@@ -17,6 +17,12 @@ env:
 jobs:
   build-and-update-manifest:
     runs-on: [self-hosted, fedora]
+    permissions:
+      # required for this workflow
+      security-events: write
+      # only required for workflows in private repositories
+      actions: read
+      contents: read
 
     steps:
       - name: 1. Checkout source code
