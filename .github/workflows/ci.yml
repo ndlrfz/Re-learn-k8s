@@ -11,7 +11,7 @@ permissions:
 env:
   IMAGE_NAME: ${{ vars.DOCKERHUB_USERNAME }}/book-api # sesuaikan nama repo Docker Hub
   ARGOCD_REPO: ndlrfz/Re-learn-k8s                      # contoh: ndlrfz/k8s-manifests
-  ARGOCD_BRANCH: bagian-3                                 # branch yang di-track Argo CD
+  ARGOCD_BRANCH: bagian-2                                 # branch yang di-track Argo CD
   MANIFEST_PATH: k8s/api-deployment.yaml                  # path file manifest di repo Argo CD
 
 jobs:
