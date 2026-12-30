@@ -72,6 +72,11 @@ jobs:
         with:
           sarif_file: 'trivy-results.sarif'
 
+      - name: Push Docker image to Docker Hub
+        run: |
+          docker push "${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_short }}"
+          docker push "${{ env.IMAGE_NAME }}:latest"
+
       - name: 5. Clone ArgoCD repository
         uses: actions/checkout@v7
         with:
